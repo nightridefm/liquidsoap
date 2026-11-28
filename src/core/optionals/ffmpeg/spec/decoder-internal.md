@@ -34,8 +34,8 @@ and the content types of [content.md](content.md).
 
 ### 2.2 Video
 
-1. The target pixel format is YUVA 4:2:0 when the format has alpha, YUV 4:2:0
-   otherwise.
+1. The target pixel format is YUVA 4:2:0 when the format has alpha or the
+   source frame's pixel format carries alpha, YUV 4:2:0 otherwise.
 2. An internal video converter
    ([decoder.md §16.1](decoder.md#161-internal-video-converter)) is built with
    the format's width and height.

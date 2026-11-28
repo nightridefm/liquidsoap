@@ -24,7 +24,15 @@ let create ~output ~faults ~(log : Log.t) ~source_id ~width ~height ~alpha
     (stream : Stream_description.stream) params =
   let time_base = stream.time_base in
   let source_id = ref source_id in
-  let target _ = if alpha then `Yuva420p else `Yuv420p in
+  (* The content type's alpha is not the only signal: once it has been
+     unified to [false] (a fallback whose other branches are plain yuv420p
+     pins it for the whole source), an alpha-bearing file decoded through it
+     would lose its A plane in swscale and composite opaque. Keep the source's
+     alpha whenever its pixel format carries one; yuv-only files are
+     unaffected and [Image_pack.unpack] handles the 4-plane case. *)
+  let target (format : Avutil.Video.frame_format) =
+    if alpha then `Yuva420p else Pixel_formats.internal_for format.pixel_format
+  in
   let converter =
     Internal_video_converter.create ~log ~width ~height ~target ()
   in
